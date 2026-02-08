@@ -1,0 +1,18 @@
+name = "oracle-chain-registry"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[observability]
+enabled = true
+
+[triggers]
+crons = ["*/5 * * * *"]  # Every 5 minutes
+
+[vars]
+POCKETBASE_URL = "https://jellyfish-app-xml6o.ondigitalocean.app"
+REGISTRY_CONTRACT_ADDRESS = ""  # Set after contract deploy
+
+# Secrets (set via `wrangler secret put`):
+# REGISTRY_PRIVATE_KEY    — Signer wallet for contract calls
+# PB_ADMIN_EMAIL          — PocketBase admin email
+# PB_ADMIN_PASSWORD       — PocketBase admin password

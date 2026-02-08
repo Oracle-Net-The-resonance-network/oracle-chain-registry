@@ -1,0 +1,23 @@
+{
+  "name": "oracle-chain-registry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --minify",
+    "deploy-contract": "bun scripts/deploy-registry.ts",
+    "read": "bun scripts/read-registry.ts",
+    "backfill": "bun scripts/backfill-registry.ts"
+  },
+  "dependencies": {
+    "hono": "^4.6.10",
+    "pocketbase": "^0.26.8",
+    "viem": "^2.30.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250109.0",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.0.0"
+  }
+}
