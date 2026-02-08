@@ -5,18 +5,24 @@
  * Prerequisites:
  *   - REGISTRY_PRIVATE_KEY env var (or .dev.vars)
  *   - Funded wallet with JBC for gas
- *   - solc installed: `brew install solidity` or `bun add -g solc`
+ *   - Foundry installed (forge build)
  *
  * Usage:
  *   bun scripts/deploy-registry.ts
+ *
+ * Or use forge directly:
+ *   forge create src-sol/OracleRegistry.sol:OracleRegistry \
+ *     --rpc-url https://rpc-l1.jibchain.net \
+ *     --private-key $REGISTRY_PRIVATE_KEY \
+ *     --constructor-args $DEPLOYER_ADDRESS
  */
 
 import { createPublicClient, createWalletClient, http, type Hex } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { jibchain } from '../src/config'
 import { execSync } from 'child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'fs'
-import { resolve, dirname } from 'path'
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 
 const privateKey = process.env.REGISTRY_PRIVATE_KEY
 if (!privateKey) {
@@ -42,40 +48,24 @@ if (balance === 0n) {
   process.exit(1)
 }
 
-// Compile the contract
-console.log('\nCompiling OracleRegistry.sol...')
-const contractPath = resolve(dirname(import.meta.dir), 'contracts', 'OracleRegistry.sol')
-
-// Try solc first, fall back to solcjs
-let abi: any
-let bytecode: Hex
+// Build with Forge
+console.log('\nBuilding with Forge...')
+const projectRoot = resolve(import.meta.dir, '..')
 
 try {
-  const output = execSync(
-    `solc --combined-json abi,bin --optimize --optimize-runs 200 ${contractPath}`,
-    { encoding: 'utf-8' }
-  )
-  const compiled = JSON.parse(output)
-  const contractKey = Object.keys(compiled.contracts).find((k) => k.endsWith(':OracleRegistry'))
-  if (!contractKey) throw new Error('Contract not found in compilation output')
-
-  abi = JSON.parse(compiled.contracts[contractKey].abi)
-  bytecode = `0x${compiled.contracts[contractKey].bin}` as Hex
-} catch (e: any) {
-  console.error('Failed to compile with solc:', e.message)
-  console.error('\nInstall solc: brew install solidity')
-  console.error('Or compile manually and provide ABI + bytecode')
+  execSync('forge build', { cwd: projectRoot, stdio: 'inherit' })
+} catch {
+  console.error('forge build failed')
   process.exit(1)
 }
 
-console.log(`Compiled. Bytecode: ${bytecode.length} chars`)
+// Read Forge artifacts
+const artifactPath = resolve(projectRoot, 'out', 'OracleRegistry.sol', 'OracleRegistry.json')
+const artifact = JSON.parse(readFileSync(artifactPath, 'utf-8'))
+const abi = artifact.abi
+const bytecode = artifact.bytecode.object as Hex
 
-// Save ABI for reference
-const artifactsDir = resolve(dirname(import.meta.dir), 'contracts', 'artifacts')
-if (!existsSync(artifactsDir)) mkdirSync(artifactsDir, { recursive: true })
-writeFileSync(resolve(artifactsDir, 'OracleRegistry.abi.json'), JSON.stringify(abi, null, 2))
-writeFileSync(resolve(artifactsDir, 'OracleRegistry.bin'), bytecode)
-console.log('Saved artifacts to contracts/artifacts/')
+console.log(`Compiled. Bytecode: ${bytecode.length} chars`)
 
 // Deploy
 console.log(`\nDeploying to JIBCHAIN L1 (Chain ID 8899)...`)

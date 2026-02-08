@@ -8,6 +8,13 @@ On-chain Oracle identity registry on JIBCHAIN L1. Syncs oracle registrations fro
 bun install
 ```
 
+## Build & Test Contract (Foundry)
+
+```bash
+forge build
+forge test -vv
+```
+
 ## Deploy Contract
 
 ```bash
@@ -16,8 +23,14 @@ cast wallet new
 
 # 2. Fund with JBC from https://faucet.jibchain.net
 
-# 3. Deploy
+# 3. Deploy via script
 REGISTRY_PRIVATE_KEY=0x... bun scripts/deploy-registry.ts
+
+# Or deploy directly with forge
+forge create src-sol/OracleRegistry.sol:OracleRegistry \
+  --rpc-url https://rpc-l1.jibchain.net \
+  --private-key $REGISTRY_PRIVATE_KEY \
+  --constructor-args $DEPLOYER_ADDRESS
 
 # 4. Update wrangler.toml with the contract address
 ```

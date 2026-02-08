@@ -3,3 +3,7 @@ dist/
 .dev.vars
 .wrangler/
 *.log
+
+# Foundry
+out/
+cache/

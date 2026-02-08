@@ -24,7 +24,9 @@ JIBCHAIN L1 (OracleRegistry contract)
 | `src/config.ts` | JIBCHAIN chain def, contract ABI, Env type |
 | `src/registry.ts` | Viem blockchain submission + reading |
 | `src/pocketbase.ts` | Poll PB for unregistered oracles |
-| `contracts/OracleRegistry.sol` | Solidity contract source |
+| `src-sol/OracleRegistry.sol` | Solidity contract source |
+| `test-sol/OracleRegistry.t.sol` | Foundry tests (10 tests) |
+| `foundry.toml` | Foundry config |
 | `scripts/deploy-registry.ts` | Deploy contract to JIBCHAIN |
 | `scripts/read-registry.ts` | Read all oracles from chain |
 | `scripts/backfill-registry.ts` | One-time backfill existing oracles |
